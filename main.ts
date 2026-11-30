@@ -1,5 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
+import { fileURLToPath } from 'url';
 
 let crcTable: number[] | null = null;
 function getCrcTable(): number[] {
@@ -26,7 +27,9 @@ function calculateCrc32(buf: Buffer, offset: number, length: number): number {
 
 function main() {
     try {
-        const inputPath = 'entry.png';
+        const cwdInputPath = path.resolve('entry.png');
+        const scriptInputPath = fileURLToPath(new URL('./entry.png', import.meta.url));
+        const inputPath = fs.existsSync(cwdInputPath) ? cwdInputPath : scriptInputPath;
         if (!fs.existsSync(inputPath)) {
             console.error(`Error: input file '${inputPath}' does not exist.`);
             process.exit(1);
